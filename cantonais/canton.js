@@ -41,7 +41,7 @@ body='<h1>Lecturas y diálogos</h1><article><h2>En una tienda</h2>'+rows([['你�
 activeSong=new URLSearchParams(location.search).get('cancion')||'pillow';if(!songs.some(s=>s[0]===activeSong))activeSong='pillow';
 const s=songs.find(s=>s[0]===activeSong);
 const official={pillow:'YZPFbnk_RS0',tipsy:'HgL0LK7_FX4',indoubt:'Lmm6dfPiJDM',careful:'FlsxLlozYdw',overruled:'L67zi-8wBXo'}[s[0]];
-body='<div class="yue-song-heading"><div><div class="eyebrow">廣東歌 · Aprender con música</div><h1>MC 張天賦</h1></div><button class="btn yue-menu-toggle" type="button" id="yue-menu-toggle" aria-controls="yue-song-menu" aria-expanded="true">☰ Canciones</button></div><div class="yue-song-layout" id="yue-song-layout"><aside class="yue-song-menu" id="yue-song-menu" aria-label="Catálogo de canciones"><div class="yue-menu-head"><div><div class="micro">MC 張天賦</div><strong>Canciones · '+songs.length+'</strong></div><button type="button" class="btn btn-small" id="yue-menu-close" aria-label="Cerrar menú de canciones">×</button></div><nav class="yue-song-nav">'+songs.map(([id,title,jy,es])=>'<a class="yue-song-link '+(id===activeSong?'active':'')+'" '+(id===activeSong?'aria-current="page"':'')+' href="'+url('canciones')+'&cancion='+id+'"><span class="han">'+h(title)+'</span><span class="yue-song-sub">'+h(es)+'</span><span class="yue-song-state" data-song-state="'+id+'">'+h(get('status:'+id,'Pendiente'))+'</span></a>').join('')+'</nav></aside><div class="yue-song-main"><article><div class="micro">Canción seleccionada</div><h2 class="han yue-selected-title">'+h(s[1])+'</h2><p>'+h(s[2])+' · '+h(s[3])+'</p><p>Objetivo: '+h(s[4])+'.</p>'+speech(s[1],'Escuchar el título','zh-HK')+'<label>Estado<select class="songstatus" id="yue-status">'+['Pendiente','En estudio','Puedo cantarla','Aprendida'].map(x=>'<option '+(get('status:'+s[0],'Pendiente')===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><p><a class="btn" href="https://www.youtube.com/watch?v='+(official||'uV28jyHhCvM'+(s[5]?'&t='+s[5]+'s':''))+'" target="_blank" rel="noopener">Escuchar en Warner Music ↗</a> <a class="btn" href="'+flash+'&mazo=mc-tinfu">Mazo MC 張天賦 ↗</a></p>'+((official||s[5])?'<iframe title="Videoclip oficial Warner Music Hong Kong" loading="lazy" src="https://www.youtube-nocookie.com/embed/'+(official||'uV28jyHhCvM?start='+s[5])+'" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>':'<p class="note">Buscá esta canción en la lista oficial o en tu servicio musical.</p>')+'</article><article><h2>Cuaderno privado de la canción</h2><p>Iniciá sesión en Mi cuenta para cargar automáticamente tus ediciones privadas.</p><p id="yue-cloud-status" role="status" class="note"></p><details><summary>Importación manual (opcional)</summary><div class="yue-import"><label for="yue-package">Importar edición anotada (.json)</label><input type="file" id="yue-package" accept=".json,application/json"><p class="note">Una sola importación carga la letra, traducción, Jyutping y todas las glosas. Los datos quedan en este dispositivo.</p><p id="yue-package-status" role="status"></p></div></details><details><summary>Importar letra, traducción y anotaciones</summary><label>Caracteres tradicionales<textarea id="yue-original"></textarea></label><label>Jyutping<textarea id="yue-roman"></textarea></label><label>Traducción al español<textarea id="yue-spanish"></textarea></label><label>Notas léxicas y gramaticales<textarea id="yue-notes"></textarea></label><button class="btn btn-primary" id="yue-save">Guardar edición</button><p id="yue-save-status" role="status"></p></details><h3>Lector interlineal · lectura y karaoke</h3><p class="note">Tocá cualquier carácter o palabra para consultar su significado y pronunciación. La glosa de un carácter no equivale necesariamente al significado de la palabra compuesta.</p><nav><label><input type="checkbox" id="yue-show-original" checked> Caracteres</label><label><input type="checkbox" id="yue-show-roman" checked> Jyutping</label><label><input type="checkbox" id="yue-show-gloss" checked> Glosas</label><label><input type="checkbox" id="yue-show-words" checked> Palabras</label><label><input type="checkbox" id="yue-show-spanish" checked> Español</label></nav><div id="yue-lines"></div><dialog id="yue-token-dialog"><form method="dialog"><button class="btn btn-small" aria-label="Cerrar consulta">Cerrar ×</button></form><div id="yue-token-content"></div><label>Jyutping contextual<input type="text" id="yue-token-jy"></label><label>Significado contextual en español<input type="text" id="yue-token-es"></label><label>Nota (uso, gramática, registro)<textarea id="yue-token-note"></textarea></label><button type="button" class="btn btn-primary" id="yue-token-save">Guardar anotación</button><p role="status" id="yue-token-status"></p></dialog></article></div></div>';
+body='<div class="yue-song-heading"><div><div class="eyebrow">廣東歌 · Aprender con música</div><h1>MC 張天賦</h1></div><button class="btn yue-menu-toggle" type="button" id="yue-menu-toggle" aria-controls="yue-song-menu" aria-expanded="true">☰ Canciones</button></div><div class="yue-song-layout" id="yue-song-layout"><aside class="yue-song-menu" id="yue-song-menu" aria-label="Catálogo de canciones"><div class="yue-menu-head"><div><div class="micro">MC 張天賦</div><strong>Canciones · '+songs.length+'</strong></div><button type="button" class="btn btn-small" id="yue-menu-close" aria-label="Cerrar menú de canciones">×</button></div><nav class="yue-song-nav">'+songs.map(([id,title,jy,es])=>'<a class="yue-song-link '+(id===activeSong?'active':'')+'" '+(id===activeSong?'aria-current="page"':'')+' href="'+url('canciones')+'&cancion='+id+'"><span class="han">'+h(title)+'</span><span class="yue-song-sub">'+h(es)+'</span><span class="yue-song-state" data-song-state="'+id+'">'+h(get('status:'+id,'Pendiente'))+'</span></a>').join('')+'</nav></aside><div class="yue-song-main"><div class="yue-study-grid"><aside class="yue-player-panel" aria-label="Reproductor de la canción"><div class="yue-player-heading"><div class="micro">Reproductor · MC 張天賦</div><h2 class="han yue-selected-title">'+h(s[1])+'</h2><p class="yue-song-roman">'+h(s[2])+'</p><p class="yue-song-meaning">'+h(s[3])+'</p></div><div class="yue-player-video">'+((official||s[5])?'<iframe title="Videoclip de '+h(s[1])+'" loading="eager" src="https://www.youtube-nocookie.com/embed/'+(official||'uV28jyHhCvM?start='+s[5])+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>':'<p class="note">Escuchá esta canción en YouTube.</p>')+'</div><div class="yue-player-options"><label class="yue-song-progress"><span>Mi progreso</span><select class="songstatus" id="yue-status">'+['Pendiente','En estudio','Puedo cantarla','Aprendida'].map(x=>'<option '+(get('status:'+s[0],'Pendiente')===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><div class="yue-song-actions"><a href="https://www.youtube.com/watch?v='+(official||'uV28jyHhCvM'+(s[5]?'&t='+s[5]+'s':''))+'" target="_blank" rel="noopener">YouTube ↗</a><a href="'+flash+'&mazo=mc-tinfu">Flashcards ↗</a></div></div></aside><article class="yue-reader"><div class="yue-reader-head"><div class="micro">Letra · Edición bilingüe</div><div class="yue-reader-tools"><label><input type="checkbox" id="yue-show-roman" checked> Jyutping</label><label><input type="checkbox" id="yue-show-gloss" checked> Glosas</label><label><input type="checkbox" id="yue-show-spanish" checked> Español</label><button class="btn btn-small" type="button" id="yue-edition-toggle" aria-expanded="false" aria-controls="yue-edition-tools" title="Gestionar edición" aria-label="Gestionar edición">⚙</button></div></div><p id="yue-cloud-status" role="status" class="note yue-cloud-status"></p><div id="yue-edition-tools" hidden><div class="yue-import"><label for="yue-package">Cargar archivo de edición (.json)</label><input type="file" id="yue-package" accept=".json,application/json"><p id="yue-package-status" role="status"></p></div><details><summary>Editar datos de la edición</summary><label>Caracteres tradicionales<textarea id="yue-original"></textarea></label><label>Jyutping<textarea id="yue-roman"></textarea></label><label>Traducción al español<textarea id="yue-spanish"></textarea></label><label>Notas léxicas y gramaticales<textarea id="yue-notes"></textarea></label><button class="btn btn-primary" id="yue-save">Guardar edición</button><p id="yue-save-status" role="status"></p></details></div><div class="yue-reader-scroll" id="yue-reader-scroll" tabindex="0" aria-label="Letra bilingüe, desplazamiento independiente"><div id="yue-lines" class="yue-parallel"></div><div id="yue-reader-notes"></div></div><dialog id="yue-token-dialog"><form method="dialog"><button class="btn btn-small" aria-label="Cerrar consulta">Cerrar ×</button></form><div id="yue-token-content"></div><details class="yue-token-edit"><summary>Editar anotación</summary><label>Jyutping contextual<input type="text" id="yue-token-jy"></label><label>Significado contextual en español<input type="text" id="yue-token-es"></label><label>Nota (uso, gramática, registro)<textarea id="yue-token-note"></textarea></label><button type="button" class="btn btn-primary" id="yue-token-save">Guardar anotación</button><p role="status" id="yue-token-status"></p></details></dialog></article></div></div></div>';
 }else{body='<h1>Cantonés</h1><p>Elegí un recorrido.</p>'}
 return '<main class="yue">'+nav+(section==='inicio'?'':timer)+body+'</main>';
 }
@@ -83,15 +83,15 @@ function saveEdition(){
 }
 function applyEdition(p){cloudEdition=p;tokenAnnotations=p.tokens||{};importedWords=p.words||[];for(const f of fields)$('yue-'+f).value=p[f]||'';lines();}
 async function loadCloud(){
- if(!user||!client){cloudStatus.textContent='Iniciá sesión en Mi cuenta para ver tus canciones completas en cualquier dispositivo.';return;}
+ if(!user||!client){cloudStatus.textContent='Iniciá sesión para ver tu edición privada.';return;}
  cloudStatus.textContent='Cargando tu edición privada…';
  try{
   const {data,error}=await client.from('lingua_song_editions').select('edition').eq('user_id',user.id).eq('song_id',songId).maybeSingle();
   if(!current())return;
   if(error)throw error;
   cloudReady=true;
-  if(data?.edition){applyEdition(data.edition);cloudStatus.textContent='Edición privada cargada desde tu cuenta. No necesitás importar ningún archivo.';}
-  else{cloudStatus.textContent='Todavía no hay una edición guardada en tu cuenta para esta canción.';}
+  if(data?.edition){applyEdition(data.edition);cloudStatus.textContent='';cloudStatus.hidden=true;}
+  else{cloudStatus.textContent='Esta canción todavía no tiene una edición anotada.';}
  }catch(err){if(current())cloudStatus.textContent='No se pudo cargar la edición privada. Recargá la página para volver a intentar.';}
 }
 function tokenData(token,line,offset,contextJy){
@@ -100,15 +100,25 @@ function tokenData(token,line,offset,contextJy){
   const custom=Object.prototype.hasOwnProperty.call(tokenAnnotations,key)?tokenAnnotations[key]:{};
   return {key,jy:custom.jy??(contextJy||base[0]),es:custom.es??base[1],note:custom.note??'',context:!!(custom.jy||contextJy),known:!!(custom.es||base[1])};
 }
-function inspect(token,line,offset,contextJy){
-  const d=tokenData(token,line,offset,contextJy);selected=d.key;
-  const target=$('yue-token-content');target.replaceChildren();
-  const heading=document.createElement('h2');heading.className='han';heading.textContent=token;target.append(heading);
-  const p=document.createElement('p');p.textContent=(d.jy||'Jyutping por verificar')+' · '+(d.es||'Sin glosa local todavía');target.append(p);
-  const detail=document.createElement('p');detail.className='note';detail.textContent=d.context?'Lectura alineada o anotada.':'Lectura de diccionario; puede variar según la palabra.';target.append(detail);
-  const lookup=document.createElement('a');lookup.href='https://www.cantonese.sheik.co.uk/dictionary/search/?searchtype=1&text='+encodeURIComponent(token);lookup.target='_blank';lookup.rel='noopener noreferrer';lookup.textContent='Consultar en CantoDict ↗';target.append(lookup);
-  $('yue-token-jy').value=d.jy;$('yue-token-es').value=d.es;$('yue-token-note').value=d.note;$('yue-token-status').textContent='';
-  dialog.showModal();
+function inspect(token,line,offset,contextJy,wordContext=null){
+ const d=tokenData(token,line,offset,contextJy);selected=d.key;
+ const target=$('yue-token-content');target.replaceChildren();
+ const heading=document.createElement('h2');heading.className='han';heading.textContent=token;target.append(heading);
+ const pronunciation=document.createElement('div');pronunciation.className='yue-popup-jy';pronunciation.textContent=d.jy||'Jyutping por verificar';target.append(pronunciation);
+ const p=document.createElement('p');p.className='yue-popup-meaning';p.textContent=d.es||'Sin glosa local todavía';target.append(p);
+ if(d.note){const detail=document.createElement('p');detail.className='note';detail.textContent=d.note;target.append(detail);}
+ if(wordContext&&wordContext.word!==token){
+  const w=tokenData(wordContext.word,line,'w'+wordContext.offset,wordContext.jy);
+  const section=document.createElement('section');section.className='yue-popup-word';
+  const label=document.createElement('div');label.className='micro';label.textContent='Palabra en este verso';section.append(label);
+  const btn=document.createElement('button');btn.type='button';btn.className='yue-popup-word-link';btn.textContent=wordContext.word+' · '+(w.jy||wordContext.jy);btn.addEventListener('click',()=>inspect(wordContext.word,line,'w'+wordContext.offset,wordContext.jy));section.append(btn);
+  const meaning=document.createElement('p');meaning.textContent=wordContext.es||w.es||'Consultar significado';section.append(meaning);
+  if(w.note){const n=document.createElement('p');n.className='note';n.textContent=w.note;section.append(n);}target.append(section);
+ }
+ const lookup=document.createElement('a');lookup.href='https://www.cantonese.sheik.co.uk/dictionary/search/?searchtype=1&text='+encodeURIComponent(token);lookup.target='_blank';lookup.rel='noopener noreferrer';lookup.textContent='Consultar en CantoDict ↗';target.append(lookup);
+ $('yue-token-jy').value=d.jy;$('yue-token-es').value=d.es;$('yue-token-note').value=d.note;$('yue-token-status').textContent='';
+ dialog.querySelector('.yue-token-edit').open=false;
+ if(!dialog.open)dialog.showModal();
 }
 $('yue-token-save').addEventListener('click',async()=>{
  if(selected===null)return;
@@ -116,62 +126,55 @@ $('yue-token-save').addEventListener('click',async()=>{
  const saved=await saveEdition();if(!current())return;$('yue-token-status').textContent=saved?'Anotación guardada.':'No se pudo guardar.';lines();
 });
 const han=c=>/\p{Script=Han}/u.test(c);
-function makeToken(token,line,offset,jy,gloss,word=false){
-  const d=tokenData(token,line,offset,jy);
-  const b=document.createElement('button');b.type='button';b.className=word?'yue-word':'yue-char';b.setAttribute('aria-label',token+' · '+(d.jy||'consultar')+' · '+(d.es||'sin glosa'));
-  const add=(cls,text)=>{const span=document.createElement('span');span.className=cls;span.textContent=text;b.append(span);};
-  add('han',token);
-  if($('yue-show-roman').checked)add('yue-jy',d.jy||'—');
-  if(gloss&&$('yue-show-gloss').checked)add('yue-gloss',d.es||'Consultar');
-  b.addEventListener('click',()=>inspect(token,line,offset,jy));
-  return b;
+function makeToken(token,line,offset,jy,wordContext=null){
+ const d=tokenData(token,line,offset,jy);
+ const b=document.createElement('button');b.type='button';b.className='yue-reading-char';b.setAttribute('aria-label',token+' · '+(d.jy||'consultar')+' · '+(d.es||'sin glosa'));
+ const ch=document.createElement('span');ch.className='han';ch.textContent=token;b.append(ch);
+ if($('yue-show-roman').checked){const p=document.createElement('span');p.className='yue-jy';p.textContent=d.jy||'—';b.append(p);}
+ if($('yue-show-gloss').checked){const p=document.createElement('span');p.className='yue-gloss';p.textContent=d.es||'Consultar';b.append(p);}
+ b.addEventListener('click',()=>inspect(token,line,offset,jy,wordContext));
+ return b;
 }
 function lines(){
  const vals=['original','roman','spanish'].map(f=>$('yue-'+f).value.split('\n'));
- const dest=$('yue-lines');dest.replaceChildren();
- const empty=!vals[0].some(x=>x.trim());
- const song=songs.find(s=>s[0]===activeSong);
- if(empty){
-  const p=document.createElement('p');p.className='note';p.textContent='Vista de ejemplo con el título. Iniciá sesión para cargar la edición privada si ya está disponible.';dest.append(p);
-  vals[0]=[song[1]];vals[1]=[song[2]];vals[2]=[song[3]];
- }
+ const dest=$('yue-lines');dest.replaceChildren();$('yue-reader-notes').replaceChildren();
+ const empty=!vals[0].some(x=>x.trim());const showSpanish=$('yue-show-spanish').checked;
+ dest.classList.toggle('original-only',!showSpanish);
+ if(empty){const p=document.createElement('p');p.className='note';p.textContent='Todavía no hay una letra disponible para mostrar.';dest.append(p);return;}
+ const head=document.createElement('div');head.className='yue-parallel-head';const leftHead=document.createElement('span');leftHead.textContent='Original · 粵語';head.append(leftHead);
+ if(showSpanish){const rightHead=document.createElement('span');rightHead.textContent='Español';head.append(rightHead);}dest.append(head);
  const n=Math.max(...vals.map(a=>a.length));
- const sourceNotes=$('yue-notes').value.trim();if(sourceNotes&&!empty){const detail=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Notas de la edición';detail.append(summary);const p=document.createElement('p');p.textContent=sourceNotes;detail.append(p);dest.append(detail);}
- const show=$('yue-show-original').checked;
  for(let i=0;i<n;i++){
   if(!vals.some(a=>a[i]?.trim()))continue;
-  const block=document.createElement('section');block.className='line yue-verse';
-  const lineKey=empty?'titulo':String(i);const raw=vals[0][i]||'';
-  const chars=Array.from(raw);const syllables=(vals[1][i]||'').match(/[a-z]+[1-6]/gi)||[];
-  const aligned=syllables.length===chars.filter(han).length;
-  const index=document.createElement('div');index.className='micro';index.textContent=empty?'Título':'Verso '+(i+1);block.append(index);
-  if(show){
-   const row=document.createElement('div');row.className='yue-interlinear';let j=0;
-   if(!chars.some(han)){const p=document.createElement('span');p.textContent=raw;p.style.fontSize='1.2rem';row.append(p);}else chars.forEach((c,k)=>{
-    if(han(c)){row.append(makeToken(c,lineKey,k,aligned?syllables[j]:'',true));j++;}
-    else{const p=document.createElement('span');p.className='yue-punctuation';p.textContent=c;row.append(p);}
-   });block.append(row);
-   if($('yue-show-words').checked&&chars.some(han)){
-    const wr=document.createElement('div');wr.className='yue-wordrow';
-    const label=document.createElement('span');label.className='micro';label.textContent='Palabras y expresiones';wr.append(label);
-    let found=false;
-    const annotated=!empty&&Array.isArray(importedWords[i])&&importedWords[i].map(w=>w[0]).join('')===raw?importedWords[i]:null;
-    if(annotated){let k=0;for(const [word,jy] of annotated){wr.append(makeToken(word,lineKey,word.length===1?k:'w'+k,jy,true,true));found=true;k+=Array.from(word).length;}}
-    else for(let k=0;k<chars.length;){
-     let word='';
-     for(let len=Math.min(7,chars.length-k);len>=2;len--){const candidate=chars.slice(k,k+len).join('');if(lex[candidate]){word=candidate;break;}}
-     if(word){wr.append(makeToken(word,lineKey,'w'+k,'',true,true));found=true;k+=Array.from(word).length;}else{k++;}
-    }
-    if(found)block.append(wr);
-   }
+  const block=document.createElement('div');block.className='yue-parallel-row';
+  const raw=vals[0][i]||'',chars=Array.from(raw),syllables=(vals[1][i]||'').match(/[a-z]+[1-6]/gi)||[],aligned=syllables.length===chars.filter(han).length;
+  const source=document.createElement('div');source.className='yue-original-cell';source.lang='yue-Hant';
+  const row=document.createElement('div');row.className='yue-reading-line';
+  let groups=Array.isArray(importedWords[i])&&importedWords[i].map(w=>w[0]).join('')===raw?importedWords[i]:null;
+  if(!groups){
+   groups=[];for(let k=0;k<chars.length;){let word='';for(let len=Math.min(7,chars.length-k);len>=2;len--){const candidate=chars.slice(k,k+len).join('');if(lex[candidate]){word=candidate;break;}}if(!word)word=chars[k];groups.push([word,...(lex[word]||['',''])]);k+=Array.from(word).length;}
   }
-  if($('yue-show-roman').checked&&vals[1][i]){const p=document.createElement('div');p.className='yue-roman-line';p.textContent=vals[1][i];block.append(p);}
-  if(show&&$('yue-show-roman').checked&&vals[1][i]&&!aligned){const p=document.createElement('p');p.className='note';p.textContent='La cantidad de sílabas no coincide: las lecturas individuales son orientativas. Revisá la alineación.';block.append(p);}
-  if($('yue-show-spanish').checked){const p=document.createElement('div');p.className='yue-translation';p.textContent=vals[2][i]||'Traducción del verso pendiente';block.append(p);}
+  let offset=0,j=0;
+  if(!chars.some(han)){const p=document.createElement('span');p.className='yue-reading-latin';p.textContent=raw;row.append(p);}
+  else for(const [word,jy,es] of groups){
+   const group=document.createElement('span');group.className='yue-reading-word';
+   const wordContext={word,jy,es,offset};
+   for(const c of Array.from(word)){
+    if(han(c)){group.append(makeToken(c,String(i),offset,aligned?syllables[j]:'',wordContext));j++;}
+    else{const p=document.createElement('span');p.className='yue-reading-punct';p.textContent=c;group.append(p);}
+    offset++;
+   }
+   row.append(group);
+  }
+  source.append(row);
+  if($('yue-show-roman').checked&&!aligned&&vals[1][i]){const p=document.createElement('p');p.className='note';p.textContent=vals[1][i];source.append(p);}
+  block.append(source);
+  if(showSpanish){const translation=document.createElement('div');translation.className='yue-spanish-cell';translation.lang='es';translation.textContent=vals[2][i]||'Traducción pendiente';block.append(translation);}
   dest.append(block);
  }
+ const sourceNotes=$('yue-notes').value.trim();
+ if(sourceNotes){const detail=document.createElement('details');detail.className='yue-edition-notes';const summary=document.createElement('summary');summary.textContent='Notas de la edición';detail.append(summary);const p=document.createElement('p');p.textContent=sourceNotes;detail.append(p);$('yue-reader-notes').append(detail);}
 }
-
 $('yue-package').addEventListener('change',async e=>{
  const file=e.target.files?.[0];if(!file)return;
  const status=$('yue-package-status');
@@ -190,7 +193,9 @@ $('yue-package').addEventListener('change',async e=>{
  }catch(err){status.textContent='No se pudo importar: '+err.message;}
  e.target.value='';
 });
-for(const f of ['original','roman','spanish','gloss','words']){$('yue-show-'+f).addEventListener('change',lines);$('yue-'+f)?.addEventListener('input',lines);}$('yue-notes').addEventListener('input',lines);
+for(const f of ['roman','gloss','spanish']){$('yue-show-'+f).checked=get('reader:'+f,true);$('yue-show-'+f).addEventListener('change',()=>{put('reader:'+f,$('yue-show-'+f).checked);lines();});}
+for(const f of fields)$('yue-'+f).addEventListener('input',lines);
+$('yue-edition-toggle').addEventListener('click',()=>{const tools=$('yue-edition-tools');tools.hidden=!tools.hidden;$('yue-edition-toggle').setAttribute('aria-expanded',String(!tools.hidden));});
 document.getElementById('yue-save').addEventListener('click',async()=>{const saved=await saveEdition();if(!current())return;$('yue-save-status').textContent=saved?(user?'Guardado en tu cuenta.':'Guardado localmente.'):'No se pudo guardar; comprobá la segmentación y conservá una copia.';lines();});lines();loadCloud();
 }
 window.LV_CANTON={render,bind};
