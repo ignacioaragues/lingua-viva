@@ -210,7 +210,7 @@
     if(!ui){renderComing();return;}
     document.title='Cantonés · Lengua Viva';
     $app.innerHTML=header()+ui.render({section:cantonSection,link,h,seconds:statsTime('cantonais'),format:fmt,week:weekBars('cantonais'),speech:speechButton})+footer();
-    ui.bind();
+    ui.bind({client:state.client,user:state.user});
     renderTimerUI();
   }
   function renderComing(){
