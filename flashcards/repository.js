@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   const DECKS = {
+    cantonais:[{id:'all',label:'Todas las tarjetas'},{id:'curso-canton',label:'Curso inicial'},{id:'yue-basico',label:'Cantonés básico'},{id:'cantopop',label:'Canciones · Cantopop'},{id:'mc-tinfu',label:'MC 張天賦'}],
     francais: [
       {id:'all',label:'Toutes les cartes'},
       {id:'curso-anterior',label:'Curso anterior · Todas'},

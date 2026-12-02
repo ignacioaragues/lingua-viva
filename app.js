@@ -13,6 +13,8 @@
   const link = path => root + path;
   const lessonById = id => lessons.find(x => x.id === id) || lessons[0];
   const params = new URLSearchParams(location.search);
+  const cantonSection = params.get('seccion') || 'inicio';
+  const cantonStudy = page==='cantonais' && ['curso','fonetica','lecturas','canciones'].includes(cantonSection);
   const t = (fr, es) => isFrench ? fr : es;
   const grammarExamples = text => [...new Set([...text.matchAll(/«([^»]+)»/g)].map(m=>m[1].trim()))].slice(0,9);
   function speechButton(text, label, lang='fr-FR', extra='') {
@@ -27,7 +29,8 @@
     utterance.rate=lang.startsWith('fr')?0.9:1;
     const voices=synth.getVoices?.()||[];
     const exact=lang.toLowerCase();
-    utterance.voice=voices.find(v=>v.lang?.toLowerCase()===exact)||voices.find(v=>v.lang?.toLowerCase().startsWith(exact.slice(0,2)))||null;
+    utterance.voice=voices.find(v=>v.lang?.toLowerCase()===exact)|| (lang==='zh-HK'?voices.find(v=>/^yue(?:-|$)/i.test(v.lang||'')):voices.find(v=>v.lang?.toLowerCase().startsWith(exact.slice(0,2))))||null;
+    if(lang==='zh-HK'&&!utterance.voice){toast('No hay una voz cantonesa instalada. Activá una voz de Hong Kong en tu dispositivo.',true);return;}
     try{synth.speak(utterance);}catch{toast(t('Impossible de lire cet extrait.','No se pudo reproducir este fragmento.'),true);}
   }
   const localGet = (k, fallback) => { try { return JSON.parse(localStorage.getItem('lv:'+k)) ?? fallback; } catch { return fallback; } };
@@ -50,7 +53,7 @@
   const languages = [
     {slug:'francais',name:'Francés',native:'Français',letter:'F',desc:'Dos recorridos: Alter Ego A1 y curso anterior',live:true},
     {slug:'griego-biblico',name:'Griego bíblico',native:'Ἡ κοινὴ ἑλληνική',letter:'α',desc:'Jeremy Duff · 20 capítulos · Cuaderno privado',live:true},
-    {slug:'cantonais',name:'Cantonés',native:'廣東話',letter:'粵',desc:'Hong Kong · Por preparar',live:false},
+    {slug:'cantonais',name:'Cantonés',native:'廣東話',letter:'粵',desc:'Hong Kong · Curso, pronunciación y Cantopop',live:true},
     {slug:'latin',name:'Latín',native:'Latina',letter:'L',desc:'Lectura y repaso · Por preparar',live:false}
   ];
 
@@ -103,7 +106,7 @@
     const secs=statsTime(), french=statsTime('francais');
     $app.innerHTML=header()+`<main>
       <section class="hero"><div class="shell hero-grid"><div><div class="eyebrow">Tu espacio de aprendizaje</div><h1>Las lenguas<br><em>se viven.</em></h1><p>Un lugar para estudiar a tu ritmo, volver sobre las palabras y seguir el recorrido que vas construyendo. Cada idioma tiene sus lecciones, ejercicios, audios, tarjetas de repaso y registro de estudio.</p><div class="hero-actions"><a class="btn btn-primary" href="${link('francais/accueil.html')}">Elegir curso de francés <span>↗</span></a><a class="btn" href="${link('griego-biblico/accueil.html')}">Griego bíblico</a><a class="btn" href="${link('flashcards/')}">Repasar vocabulario</a><a class="btn" href="${link('comics/')}">Cómics</a></div></div><div class="hero-aside"><div class="micro">Tu recorrido, hasta hoy</div><div class="rule"></div><div class="metricrow"><div><div class="metricnum">${allCompleted()}<span style="font-size:15px;color:var(--muted)">/${lessons.length+20}</span></div><div class="metriclabel">Unidades completadas</div><div style="font-size:11px;color:var(--muted);margin-top:5px">Francés ${completed()}/${lessons.length} · Griego ${greekCompleted()}/20</div></div><div><div class="metricnum">${Math.floor(secs/60)}</div><div class="metriclabel">Minutos</div></div><div><div class="metricnum">${Object.values(state.cards).filter(c=>new Date(c.due_at)>new Date()).length}</div><div class="metriclabel">Tarjetas repasadas</div></div></div><div class="rule"></div><p>El contador se pone en marcha cuando estudiás dentro de una lección y se pausa si dejás de interactuar o cambiás de pestaña.</p></div></div></section>
-      <section class="section shell" id="idiomas"><div class="section-head"><div><div class="eyebrow">Biblioteca de lenguas</div><h2>Mis idiomas</h2></div><p class="section-note">Un mismo espacio, recorridos independientes. Francés A1 y griego bíblico tienen recorridos independientes.</p></div><div class="language-grid">${languages.map(l=>`<a class="lang-card ${l.live?'':'muted'}" href="${link(l.live?l.slug+'/accueil.html':l.slug+'/')}"><div class="micro">${l.live?'En curso':'Próximamente'}</div><div class="char" aria-hidden="true">${l.letter}</div><h3>${l.name}</h3><p>${l.desc}</p><div class="bottom"><span>${l.slug==='francais'?`${completed()} de 8 lecciones del curso anterior · ${fmtShort(french)}`:l.slug==='griego-biblico'?`20 capítulos · ${fmtShort(statsTime('griego-biblico'))} de estudio`:'Crear recorrido'}</span><span class="arrow">↗</span></div></a>`).join('')}</div></section>
+      <section class="section shell" id="idiomas"><div class="section-head"><div><div class="eyebrow">Biblioteca de lenguas</div><h2>Mis idiomas</h2></div><p class="section-note">Un mismo espacio, recorridos independientes. Francés, griego bíblico y cantonés tienen recorridos independientes.</p></div><div class="language-grid">${languages.map(l=>`<a class="lang-card ${l.live?'':'muted'}" href="${link(l.live?l.slug+'/accueil.html':l.slug+'/')}"><div class="micro">${l.live?'En curso':'Próximamente'}</div><div class="char" aria-hidden="true">${l.letter}</div><h3>${l.name}</h3><p>${l.desc}</p><div class="bottom"><span>${l.slug==='francais'?`${completed()} de 8 lecciones del curso anterior · ${fmtShort(french)}`:l.slug==='griego-biblico'?`20 capítulos · ${fmtShort(statsTime('griego-biblico'))} de estudio`:l.slug==='cantonais'?`Curso y Cantopop · ${fmtShort(statsTime('cantonais'))} de estudio`:'Crear recorrido'}</span><span class="arrow">↗</span></div></a>`).join('')}</div></section>
       <section class="section shell" id="actividad"><div class="section-head"><div><div class="eyebrow">Registro personal</div><h2>Mi actividad</h2></div><span class="section-note">${state.user?'Sincronizado con tu cuenta.':'Sin iniciar sesión: guardado en este navegador. Iniciá sesión para sincronizar.'}</span></div><div class="activity-block"><div class="panel"><div class="micro">Esta semana · dom–sáb</div><h3>Tiempo de estudio</h3>${weekBars()}<p class="note">${fmt(secs)} acumulados · El registro contabiliza el tiempo activo dentro de las lecciones.</p><a class="btn btn-small" href="${link('estadisticas/')}">Ver 14 días y semanas ↗</a></div><div class="panel"><div class="micro">Revisión</div><h3>Vocabulario aprendido</h3><div class="metricrow"><div><div class="metricnum">${unlockedCards('francais').length}</div><div class="metriclabel">Disponibles</div></div><div><div class="metricnum">${countDue('francais')}</div><div class="metriclabel">Por repasar</div></div><div><div class="metricnum">${completed()}</div><div class="metriclabel">Lecciones hechas</div></div></div><p class="note" style="margin-top:22px">Las flashcards se incorporan a tu mazo según avanzás de unidad. Las que olvidás vuelven antes.</p><a class="btn btn-small" href="${link('flashcards/?idioma=francais')}">Abrir flashcards ↗</a></div></div></section>
     </main>`+footer();
   }
@@ -202,6 +205,14 @@
   }
   function resourceHTML(r){return `<a class="resource" href="${h(r.url)}" target="_blank" rel="noopener noreferrer"><div><div class="micro">${h(r.type)}</div><h4>${h(r.title)}</h4><p>${h(r.desc)}</p></div><span class="launch">↗</span></a>`;}
 
+  function renderCanton(){
+    const ui=window.LV_CANTON;
+    if(!ui){renderComing();return;}
+    document.title='Cantonés · Lengua Viva';
+    $app.innerHTML=header()+ui.render({section:cantonSection,link,h,seconds:statsTime('cantonais'),format:fmt,week:weekBars('cantonais'),speech:speechButton})+footer();
+    ui.bind();
+    renderTimerUI();
+  }
   function renderComing(){
     const l=languages.find(x=>x.slug===page)||languages[1];
     $app.innerHTML=header()+`<main class="shell"><section class="coming"><div class="eyebrow">Biblioteca de lenguas / ${h(l.native)}</div><h1>${h(l.name)}<br><em style="color:var(--green)">en preparación.</em></h1><p>Este idioma ya tiene su propio espacio en Lengua Viva. Cuando incorporemos el curso, acá aparecerán las lecciones, los ejercicios, el estudio automático y tus tarjetas de vocabulario.</p><div class="placeholder-lessons"><span>Curso y unidades</span><span>Ejercicios</span><span>Audio y vídeo</span><span>Flashcards</span><span>Registro de estudio</span></div><div class="hero-actions"><a class="btn btn-primary" href="${link('flashcards/?idioma='+l.slug)}">Mis flashcards ↗</a><a class="btn" href="${root}">← Volver a todos los idiomas</a></div></section></main>`+footer();
@@ -257,7 +268,7 @@
     $app.innerHTML=header()+`<main class="shell"><section class="flash-page"><div class="eyebrow">${french?'Révision du vocabulaire':'Repaso de vocabulario'}</div><h1>${french?'Cartes <em>mémoire.</em>':'Mis <em>flashcards.</em>'}</h1><p class="flash-intro">${french?'Les mots de vos leçons, prêts à être révisés à votre rythme. Les mots difficiles reviendront plus tôt.':'Repasá las palabras que ya encontraste en tus unidades. Las difíciles vuelven antes; las que recordás se espacian.'}</p>
       <div class="flash-timer" aria-label="Temporizador de repaso"><div><span class="micro">${french?'Temps de révision':'Tiempo de repaso'}</span><strong id="flashLiveTime">00:00</strong><span class="hint" id="flashTimerState">●</span></div><div><span class="micro">${french?'Total étudié':'Total estudiado'}</span><strong id="flashTotalTime">0h 00m</strong></div><button class="btn btn-small" id="flashTimerButton" data-action="timer-toggle">${french?'Pause':'Pausar'}</button><a class="btn btn-small btn-plain" href="${link('estadisticas/?idioma='+state.flashLang)}">${french?'Mon temps':'Mis tiempos'} ↗</a></div>
       <div class="flash-toolbar"><label>${french?'Langue':'Idioma'} <select id="flashLanguage">${languages.map(l=>`<option value="${l.slug}" ${l.slug===state.flashLang?'selected':''}>${h(l.name)}</option>`).join('')}</select></label><label>Mazo <select id="flashDeck">${decks.map(d=>`<option value="${h(d.id)}" ${d.id===state.flashDeck?'selected':''}>${h(d.label)}</option>`).join('')}</select></label><div class="switch"><button data-action="flash-filter" data-filter="due" class="${state.flashFilter==='due'?'active':''}">${french?'À réviser':'Pendientes'} (${due.length})</button><button data-action="flash-filter" data-filter="all" class="${state.flashFilter==='all'?'active':''}">${french?'Tous':'Todos'} (${cards.length})</button></div><a class="btn btn-small" href="${link(lang.slug==='francais'?'francais/accueil.html':lang.slug+'/accueil.html')}">${french?'← Les cours':'← Volver a los cursos'}</a></div>
-      ${current?`<div class="flash-study"><div class="micro">${french?'Cliquez pour retourner la carte':'Tocá la tarjeta para darla vuelta'}</div><button class="flash-card ${state.flashShow?'flipped':''}" data-action="flip" aria-label="${french?'Retourner la carte':'Girar tarjeta'}"><span class="flash-card-flag">${h(lang.native)} · ${h(french?current.lesson_id.replace('d','Dossier ').replace('-',' / '):'Duff · '+current.lesson_id.replace('duff-ch','Capítulo '))}</span><span class="flash-card-front">${h(state.flashShow?current.back:current.front)}</span><span class="flash-card-hint">${state.flashShow?(french?'Sens / explication':'Significado / explicación'):(french?'Voir le sens ↗':'Ver respuesta ↗')}</span></button><div class="flash-speech">${speechButton(current.front,french?'Écouter le mot':'Escuchar (voz moderna)',french?'fr-FR':'el-GR')}</div>${state.flashShow?`<div class="flash-review-actions"><button class="btn" data-action="flash-review" data-quality="again">↶ ${french?'À revoir':'Otra vez'}</button><button class="btn btn-primary" data-action="flash-review" data-quality="good">✓ ${french?'Je connais':'La recordé'}</button></div>`:`<p class="hint" style="text-align:center">${french?'Pensez à la signification avant de retourner la carte.':'Intentá recordar la respuesta antes de darla vuelta.'}</p>`}</div>`:`<div class="empty" style="padding:45px;margin-top:26px">${cards.length?(french?'Bravo ! Aucune carte à réviser pour le moment.':'¡Muy bien! No tenés tarjetas pendientes por ahora.'):(french?'Les cartes apparaîtront après les premières leçons.':'Las tarjetas aparecerán cuando empieces las lecciones de este idioma.')} ${french?'<a href="'+link('francais/')+'">Continuer le cours ↗</a>':''}</div>`}
+      ${current?`<div class="flash-study"><div class="micro">${french?'Cliquez pour retourner la carte':'Tocá la tarjeta para darla vuelta'}</div><button class="flash-card ${state.flashShow?'flipped':''}" data-action="flip" aria-label="${french?'Retourner la carte':'Girar tarjeta'}"><span class="flash-card-flag">${h(lang.native)} · ${h(french?current.lesson_id.replace('d','Dossier ').replace('-',' / '):state.flashLang==='cantonais'?(current.course==='cantopop'?'Cantopop · MC 張天賦':'Cantonés · Curso inicial'):'Duff · '+current.lesson_id.replace('duff-ch','Capítulo '))}</span><span class="flash-card-front">${h(state.flashShow?current.back:current.front)}</span><span class="flash-card-hint">${state.flashShow?(french?'Sens / explication':'Significado / explicación'):(french?'Voir le sens ↗':'Ver respuesta ↗')}</span></button><div class="flash-speech">${speechButton(current.front,french?'Écouter le mot':'Escuchar (voz moderna)',french?'fr-FR':state.flashLang==='cantonais'?'zh-HK':'el-GR')}</div>${state.flashShow?`<div class="flash-review-actions"><button class="btn" data-action="flash-review" data-quality="again">↶ ${french?'À revoir':'Otra vez'}</button><button class="btn btn-primary" data-action="flash-review" data-quality="good">✓ ${french?'Je connais':'La recordé'}</button></div>`:`<p class="hint" style="text-align:center">${french?'Pensez à la signification avant de retourner la carte.':'Intentá recordar la respuesta antes de darla vuelta.'}</p>`}</div>`:`<div class="empty" style="padding:45px;margin-top:26px">${cards.length?(french?'Bravo ! Aucune carte à réviser pour le moment.':'¡Muy bien! No tenés tarjetas pendientes por ahora.'):(french?'Les cartes apparaîtront après les premières leçons.':'Las tarjetas aparecerán cuando empieces las lecciones de este idioma.')} ${french?'<a href="'+link('francais/')+'">Continuer le cours ↗</a>':''}</div>`}
       <div class="flash-help"><div><div class="micro">${french?'Votre progression':'Tu progreso'}</div><h3>${cards.length} ${french?'cartes disponibles':'tarjetas disponibles'}</h3><p>${due.length} ${french?'à réviser maintenant':'para repasar ahora'}. ${french?'Le parcours débloque progressivement votre vocabulaire.':'A medida que avancés, se desbloquea más vocabulario.'}</p></div><div><div class="micro">${french?'Répétition espacée':'Repaso espaciado'}</div><h3>${french?'Réviser au bon moment':'Repasar a tiempo'}</h3><p>${french?'Après une bonne réponse, la prochaine révision est programmée plus tard. Une erreur replace la carte dans les prochaines révisions.':'Si recordás la tarjeta, el próximo repaso se aleja. Si te cuesta, vuelve a aparecer pronto.'}</p></div></div>
     </section></main>`+footer();
     renderTimerUI();
@@ -317,7 +328,7 @@
   }
 
   function render(){
-    if (page==='home')renderHome();else if(page==='francais')renderCourse();else if(page==='flashcards')renderFlashcards();else if(page==='estadisticas')renderStats();else renderComing();
+    if (page==='home')renderHome();else if(page==='francais')renderCourse();else if(page==='cantonais')renderCanton();else if(page==='flashcards')renderFlashcards();else if(page==='estadisticas')renderStats();else renderComing();
     if(state.authModal)showModal();
   }
 
@@ -367,7 +378,7 @@
     if(!params.has('lecon') && remoteBookmark && remoteDate >= localDate && lessons.some(l=>l.id===remoteBookmark.current_lesson_id)){
       if(state.lessonId!==remoteBookmark.current_lesson_id){
         await flushSession();state.lessonId=remoteBookmark.current_lesson_id;
-        if(page==='francais'||page==='flashcards')startSession();
+        if(page==='francais'||page==='flashcards'||cantonStudy)startSession();
       }
       state.lastLessonSavedAt=remoteBookmark.last_opened_at;
       localPut('lastLesson',state.lessonId);localPut('lastLessonSavedAt',state.lastLessonSavedAt);
@@ -417,12 +428,12 @@
     state.localSessions=state.localSessions.filter(x=>x.id!==s.id).concat({...s});localPut('sessions',state.localSessions);
   }
   function startSession(){
-    if(page!=='francais' && page!=='flashcards')return;
-    state.activeSession={id:crypto.randomUUID(),language:page==='flashcards'?state.flashLang:'francais',lesson_id:page==='flashcards'?null:state.lessonId,duration_seconds:0,started_at:new Date().toISOString()};
+    if(page!=='francais' && page!=='flashcards' && !cantonStudy)return;
+    state.activeSession={id:crypto.randomUUID(),language:page==='flashcards'?state.flashLang:page==='cantonais'?'cantonais':'francais',lesson_id:page==='flashcards'?null:page==='cantonais'?'yue-'+cantonSection:state.lessonId,duration_seconds:0,started_at:new Date().toISOString()};
     state.lastActivity=Date.now();state.tabFocused=true;state.userPaused=false;
     renderTimerUI();
   }
-  function timerRunning(){return (page==='francais'||page==='flashcards') && !!state.activeSession && !state.userPaused && !document.hidden && state.tabFocused && Date.now()-state.lastActivity<90000;}
+  function timerRunning(){return (page==='francais'||page==='flashcards'||cantonStudy) && !!state.activeSession && !state.userPaused && !document.hidden && state.tabFocused && Date.now()-state.lastActivity<90000;}
   let tickCount=0;
   function tick(){
     if(!state.activeSession)return;
@@ -435,8 +446,8 @@
     const n=state.activeSession?.duration_seconds||0;
     e.textContent=`${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
     const running=timerRunning();
-    const status=document.querySelector('#timerState')||document.querySelector('#flashTimerState');if(status){status.textContent=running?'● Étude en cours':state.userPaused?'◌ Pause manuelle':'◌ Pause automatique';status.classList.toggle('paused',!running);}
-    const b=document.querySelector('#timerButton')||document.querySelector('#flashTimerButton');if(b)b.textContent=state.userPaused?'Reprendre':(page==='flashcards'?'Pausar':'Faire une pause');
+    const status=document.querySelector('#timerState')||document.querySelector('#flashTimerState');if(status){status.textContent=running?t('● Étude en cours','● Estudio en curso'):state.userPaused?t('◌ Pause manuelle','◌ Pausa manual'):t('◌ Pause automatique','◌ Pausa automática');status.classList.toggle('paused',!running);}
+    const b=document.querySelector('#timerButton')||document.querySelector('#flashTimerButton');if(b)b.textContent=state.userPaused?t('Reprendre','Reanudar'):t('Faire une pause','Pausar');
     const total=document.querySelector('#courseTime');if(total)total.textContent=fmt(statsTime('francais'));
     const flashTotal=document.querySelector('#flashTotalTime');if(flashTotal)flashTotal.textContent=fmt(totalSeconds(allSessions().filter(s=>s.language===state.flashLang)));
 
@@ -612,7 +623,7 @@
   async function init(){
     maybeCreateClient();
     if(page==='francais' && params.has('lecon'))saveCurrentLesson(state.lessonId);
-    if(page==='francais')startSession();
+    if(page==='francais'||page==='flashcards'||cantonStudy)startSession();
     render();
     if(state.client){
       const{data}=await state.client.auth.getSession();
