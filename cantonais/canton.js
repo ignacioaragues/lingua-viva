@@ -159,6 +159,7 @@ function lines(){
  const n=Math.max(...vals.map(a=>a.length));
  for(let i=0;i<n;i++){
   if(!vals.some(a=>a[i]?.trim()))continue;
+  const speaker=cloudEdition?.speakers?.[i];if(speaker&&speaker!==cloudEdition?.speakers?.[i-1]){const label=document.createElement('div');label.className='yue-performer';label.textContent=speaker;dest.append(label);}
   const block=document.createElement('div');block.className='yue-parallel-row';
   const raw=vals[0][i]||'',chars=Array.from(raw),syllables=(vals[1][i]||'').match(/[a-z]+[1-6]/gi)||[],aligned=syllables.length===chars.filter(han).length;
   const source=document.createElement('div');source.className='yue-original-cell';source.lang='yue-Hant';
